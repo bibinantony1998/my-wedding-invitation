@@ -1,4 +1,4 @@
-document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', function () {
     // 0. Asset Preloader Logic
     const preloader = document.getElementById('preloader');
     const assetsToLoad = [
@@ -32,7 +32,7 @@ document.addEventListener('DOMContentLoaded', function() {
             } else {
                 bgMusic.addEventListener('canplaythrough', resolve, { once: true });
                 bgMusic.addEventListener('error', resolve, { once: true });
-                setTimeout(resolve, 1500); 
+                setTimeout(resolve, 1500);
             }
         }));
     }
@@ -48,13 +48,13 @@ document.addEventListener('DOMContentLoaded', function() {
 
     const bookContainer = document.querySelector('.book-container');
     const bookEl = document.getElementById('book');
-    
+
     // Audio Initialization
     const flipSound = document.getElementById('flipSound');
     const audioToggle = document.getElementById('audioToggle');
     const iconMuted = document.getElementById('icon-muted');
     const iconUnmuted = document.getElementById('icon-unmuted');
-    
+
     let isMusicPlaying = false;
     let userHasInteracted = false;
 
@@ -97,11 +97,11 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // 1. Initialize PageFlip
     const pageFlip = new St.PageFlip(bookEl, {
-        width:     isMobile ? mobilePageW : 350,
-        height:    isMobile ? mobilePageH : 500,
-        size:      isMobile ? 'fixed'     : 'stretch',
-        minWidth:  isMobile ? mobilePageW : 300,
-        maxWidth:  isMobile ? mobilePageW : 450,
+        width: isMobile ? mobilePageW : 350,
+        height: isMobile ? mobilePageH : 500,
+        size: isMobile ? 'fixed' : 'stretch',
+        minWidth: isMobile ? mobilePageW : 300,
+        maxWidth: isMobile ? mobilePageW : 450,
         minHeight: isMobile ? mobilePageH : 400,
         maxHeight: isMobile ? mobilePageH : 650,
         maxShadowOpacity: 0.5,
@@ -130,7 +130,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Load pages from HTML
     pageFlip.loadFromHTML(document.querySelectorAll('.my-page'));
-    
+
     // Set initial cover state
     bookContainer.classList.add('is-cover');
 
@@ -142,14 +142,14 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Fix for the left shadow and binding string visibility on cover
     bookContainer.setAttribute('data-current-page', '0');
-    
+
     let flipSoundPlayed = false;
     pageFlip.on('changeState', (e) => {
         if (isMobile) {
             const flipStates = new Set(['flipping', 'user_fold', 'fold_corner']);
             bookContainer.classList.toggle('is-flipping', flipStates.has(e.data));
         }
-        
+
         // Play flip sound immediately when flip starts
         if (e.data === 'flipping' || e.data === 'user_fold') {
             if (userHasInteracted && !flipSoundPlayed) {
@@ -161,20 +161,20 @@ document.addEventListener('DOMContentLoaded', function() {
             flipSoundPlayed = false; // Reset when page is resting
         }
     });
-    
+
     if (isMobile) {
         window.addEventListener('resize', onMobileResize);
     }
 
     pageFlip.on('flip', (e) => {
         bookContainer.setAttribute('data-current-page', e.data);
-        
+
         // Dynamic Book Centering (last spread reports left page index, not last page)
         const totalPages = pageFlip.getPageCount();
         bookContainer.classList.toggle('is-cover', e.data === 0);
         bookContainer.classList.toggle('is-back-cover', e.data >= totalPages - 2);
         bookContainer.classList.toggle('is-open', e.data > 0 && e.data < totalPages - 2);
-        
+
         // Hide the finger animation on interaction
         const fingerIndicator = document.getElementById('fingerIndicator');
         if (e.data > 0 && fingerIndicator && fingerIndicator.style.display !== 'none') {
@@ -186,7 +186,7 @@ document.addEventListener('DOMContentLoaded', function() {
     document.getElementById('prevBtn').addEventListener('click', () => {
         pageFlip.flipPrev();
     });
-    
+
     document.getElementById('nextBtn').addEventListener('click', () => {
         pageFlip.flipNext();
     });
@@ -200,8 +200,8 @@ document.addEventListener('DOMContentLoaded', function() {
         let tapStartTime = 0;
 
         bookEl.addEventListener('touchstart', (e) => {
-            tapStartX    = e.touches[0].clientX;
-            tapStartY    = e.touches[0].clientY;
+            tapStartX = e.touches[0].clientX;
+            tapStartY = e.touches[0].clientY;
             tapStartTime = Date.now();
         }, { passive: true });
 
@@ -209,15 +209,15 @@ document.addEventListener('DOMContentLoaded', function() {
             // Ignore taps on buttons / audio toggle
             if (e.target.closest('button, #audioToggle, #fingerIndicator, a')) return;
 
-            const dx       = Math.abs(e.changedTouches[0].clientX - tapStartX);
-            const dy       = Math.abs(e.changedTouches[0].clientY - tapStartY);
+            const dx = Math.abs(e.changedTouches[0].clientX - tapStartX);
+            const dy = Math.abs(e.changedTouches[0].clientY - tapStartY);
             const duration = Date.now() - tapStartTime;
 
             // Only treat as tap if short duration and minimal movement
             if (duration < 300 && dx < 12 && dy < 12) {
-                const tapX      = e.changedTouches[0].clientX;
-                const bookRect  = bookEl.getBoundingClientRect();
-                const midX      = bookRect.left + bookRect.width / 2;
+                const tapX = e.changedTouches[0].clientX;
+                const bookRect = bookEl.getBoundingClientRect();
+                const midX = bookRect.left + bookRect.width / 2;
 
                 if (tapX > midX) {
                     pageFlip.flipNext();
@@ -249,17 +249,17 @@ document.addEventListener('DOMContentLoaded', function() {
             this.x = x || Math.random() * canvas.width;
             this.y = y || Math.random() * canvas.height;
             this.size = Math.random() * 5 + 2; // Increased size
-            
+
             // If part of a click burst, give them higher initial velocity
             const speedMult = isBurst ? 5 : 0.5;
             this.vx = (Math.random() - 0.5) * speedMult;
             this.vy = (Math.random() - 0.5) * speedMult;
-            
+
             this.color = colors[Math.floor(Math.random() * colors.length)];
             this.baseAlpha = Math.random() * 0.6 + 0.4; // Increased visibility
             this.alpha = this.baseAlpha;
             this.life = isBurst ? Math.random() * 60 + 40 : Infinity; // Burst particles die
-            
+
             this.angle = Math.random() * Math.PI * 2;
             this.spin = (Math.random() - 0.5) * 0.05;
         }
@@ -270,16 +270,16 @@ document.addEventListener('DOMContentLoaded', function() {
             ctx.rotate(this.angle);
             ctx.globalAlpha = this.alpha;
             ctx.fillStyle = this.color;
-            
+
             // Add a subtle glow
             ctx.shadowBlur = 3;
             ctx.shadowColor = this.color;
-            
+
             // Draw 5 petals
             const numPetals = 5;
             const petalDistance = this.size * 0.8;
             const petalRadius = this.size * 0.6;
-            
+
             for (let i = 0; i < numPetals; i++) {
                 ctx.beginPath();
                 const angle = (i * Math.PI * 2) / numPetals;
@@ -288,24 +288,24 @@ document.addEventListener('DOMContentLoaded', function() {
                 ctx.arc(px, py, petalRadius, 0, Math.PI * 2);
                 ctx.fill();
             }
-            
+
             // Draw center
             ctx.beginPath();
             ctx.arc(0, 0, this.size * 0.5, 0, Math.PI * 2);
             if (this.color === '#ffffff') {
                 // Give white flowers a gold center ring so it doesn't blend in
-                ctx.fillStyle = '#d4af37'; 
+                ctx.fillStyle = '#d4af37';
             } else {
                 ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
             }
             ctx.fill();
-            
+
             ctx.restore();
         }
 
         update() {
             this.angle += this.spin;
-            
+
             // Mouse interaction
             const dx = mouse.x - this.x;
             const dy = mouse.y - this.y;
@@ -316,10 +316,10 @@ document.addEventListener('DOMContentLoaded', function() {
                 const forceDirectionX = dx / distance;
                 const forceDirectionY = dy / distance;
                 const force = (mouse.radius - distance) / mouse.radius;
-                
+
                 this.vx -= forceDirectionX * force * 0.2;
                 this.vy -= forceDirectionY * force * 0.2;
-                
+
                 // Brighten when near mouse
                 this.alpha = Math.min(1, this.baseAlpha + force);
             } else {
@@ -332,7 +332,7 @@ document.addEventListener('DOMContentLoaded', function() {
             // Apply velocity with some friction
             this.vx *= 0.98;
             this.vy *= 0.98;
-            
+
             // Add a little random drift (Brownian motion)
             this.vx += (Math.random() - 0.5) * 0.1;
             this.vy += (Math.random() - 0.5) * 0.1;
@@ -362,17 +362,17 @@ document.addEventListener('DOMContentLoaded', function() {
 
     function animate() {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
-        
+
         for (let i = 0; i < particles.length; i++) {
             particles[i].update();
             particles[i].draw();
-            
+
             if (particles[i].life <= 0) {
                 particles.splice(i, 1);
                 i--;
             }
         }
-        
+
         requestAnimationFrame(animate);
     }
     animate();
@@ -385,29 +385,29 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Touch support for ambient particles
     window.addEventListener('touchmove', (e) => {
-        if(e.touches.length > 0) {
+        if (e.touches.length > 0) {
             mouse.x = e.touches[0].clientX;
             mouse.y = e.touches[0].clientY;
         }
-    }, {passive: true});
+    }, { passive: true });
 
     // Burst effect on click or tap
     const handleBurst = (e) => {
         // Don't burst if clicking on the book
         if (e.target.closest('.book-container')) return;
-        
+
         const x = e.clientX || (e.touches && e.touches[0].clientX);
         const y = e.clientY || (e.touches && e.touches[0].clientY);
-        
+
         if (x !== undefined && y !== undefined) {
-            for(let i = 0; i < 30; i++) {
+            for (let i = 0; i < 30; i++) {
                 particles.push(new Particle(x, y, true));
             }
         }
     };
 
     window.addEventListener('mousedown', handleBurst);
-    window.addEventListener('touchstart', handleBurst, {passive: true});
+    window.addEventListener('touchstart', handleBurst, { passive: true });
 
     window.addEventListener('mouseout', () => {
         mouse.x = -1000;
@@ -425,10 +425,10 @@ document.addEventListener('DOMContentLoaded', function() {
         const weddingTimeZone = 'Asia/Kolkata';
         const weddingTarget = typeof Temporal !== 'undefined'
             ? Temporal.PlainDate.from('2026-12-28')
-                .toPlainDateTime('15:30:00')
+                .toPlainDateTime('15:00:00')
                 .toZonedDateTime(weddingTimeZone)
             : null;
-        const weddingTimestamp = new Date('2026-12-28T15:30:00+05:30').getTime();
+        let weddingTimestamp = new Date('2026-12-28T15:00:00+05:30').getTime();
 
         const updateCountdown = () => {
             if (weddingTarget) {
