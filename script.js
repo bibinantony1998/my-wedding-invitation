@@ -116,15 +116,23 @@ document.addEventListener('DOMContentLoaded', function () {
 
     let mobileResizeTimer;
     function onMobileResize() {
-        if (!isMobile) return;
+        if (!isMobile || document.hidden) return;
         clearTimeout(mobileResizeTimer);
         mobileResizeTimer = setTimeout(() => {
-            const half = Math.floor(window.innerWidth / 2);
-            pageFlip.getSettings().width = half;
-            pageFlip.getSettings().minWidth = half;
-            pageFlip.getSettings().maxWidth = half;
-            pageFlip.getSettings().height = Math.floor(window.innerHeight * 0.92);
-            pageFlip.update();
+            if (document.hidden || window.innerWidth > 600) return;
+            const nextW = Math.max(240, window.innerWidth - mobilePad * 2);
+            const nextH = Math.floor(window.innerHeight * 0.92);
+            const settings = pageFlip.getSettings();
+            if (settings.width !== nextW || settings.height !== nextH) {
+                settings.width = nextW;
+                settings.minWidth = nextW;
+                settings.maxWidth = nextW;
+                settings.height = nextH;
+                settings.minHeight = nextH;
+                settings.maxHeight = nextH;
+                document.documentElement.style.setProperty('--page-half', `${nextW}px`);
+                pageFlip.update();
+            }
         }, 120);
     }
 
