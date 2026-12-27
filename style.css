@@ -409,40 +409,53 @@ h3 { font-size: 1.4rem; margin-top: 10px; color: var(--rose); font-weight: 600; 
     font-size: 1.1rem;
 }
 
+.map-link-wrap {
+    position: relative;
+    width: 100%;
+    margin-top: 20px;
+}
+
 .map-link-box {
     width: 100%;
-    height: 150px;
+    height: 50px;
     background: rgba(255, 255, 255, 0.85);
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
     justify-content: center;
     align-items: center;
-    margin-top: 20px;
     border-radius: 8px;
     color: var(--rose);
-    font-size: 1rem;
+    font-size: 0.95rem;
     font-weight: 600;
     border: 1px solid rgba(183, 110, 121, 0.3);
     text-decoration: none;
-    transition: all 0.3s ease;
-    gap: 10px;
-}
-
-.map-link-box:hover {
-    background: rgba(255, 255, 255, 0.9);
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
-}
-
-/* StPageFlip's checkTarget() only checks event.target.tagName for 'a'/'button',
-   not ancestors — keep clicks/taps on child icons and spans targeting the link. */
-#book a *,
-#book button * {
+    transition: background 0.25s ease, box-shadow 0.25s ease;
+    gap: 8px;
     pointer-events: none;
 }
 
+.map-link-overlay {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    background: none;
+    opacity: 1;
+    border-radius: 8px;
+    z-index: 2;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+@media (hover: hover) {
+    .map-link-wrap:hover .map-link-box {
+        background: rgba(255, 255, 255, 0.95);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+}
+
+.map-link-overlay:focus-visible,
 .map-link-box:focus-visible,
 .family-address-link:focus-visible {
     outline: 2px solid var(--rose);
