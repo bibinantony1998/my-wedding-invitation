@@ -122,6 +122,7 @@ document.addEventListener('DOMContentLoaded', function () {
             if (document.hidden || window.innerWidth > 600) return;
             const nextW = Math.max(240, window.innerWidth - mobilePad * 2);
             const nextH = Math.floor(window.innerHeight * 0.92);
+            if (nextH <= 0) return;
             const settings = pageFlip.getSettings();
             if (settings.width !== nextW || settings.height !== nextH) {
                 settings.width = nextW;
@@ -130,6 +131,9 @@ document.addEventListener('DOMContentLoaded', function () {
                 settings.height = nextH;
                 settings.minHeight = nextH;
                 settings.maxHeight = nextH;
+                bookEl.style.minWidth = `${nextW}px`;
+                bookEl.style.minHeight = `${nextH}px`;
+                bookEl.style.maxWidth = `${nextW * 2}px`;
                 document.documentElement.style.setProperty('--page-half', `${nextW}px`);
                 pageFlip.update();
             }
@@ -190,6 +194,76 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
+    // Reset St.PageFlip touch/animation state after interrupted gestures or app/tab switches
+    let tapStartTime = 0;
+    function resetPageFlipInteraction() {
+        tapStartTime = 0;
+        const ui = pageFlip.getUI();
+        if (ui) ui.touchPoint = null;
+
+        const render = pageFlip.getRender();
+        const flipController = pageFlip.getFlipController();
+
+        if (render && render.animation) {
+            render.finishAnimation();
+        } else if (pageFlip.getState() === 'user_fold' && flipController) {
+            flipController.stopMove();
+            if (render) render.finishAnimation();
+        }
+
+        pageFlip.userStop({ x: 0, y: 0 }, true);
+
+        if (pageFlip.getState() !== 'read') {
+            if (render) {
+                render.setBottomPage(null);
+                render.setFlippingPage(null);
+                render.clearShadow();
+            }
+            if (flipController) {
+                flipController.setState('read');
+                flipController.reset();
+            }
+        }
+        bookContainer.classList.remove('is-flipping');
+        flipSoundPlayed = false;
+    }
+
+    let renderWatchdogQueued = false;
+    function resumePageFlip() {
+        resetPageFlipInteraction();
+        if (isMobile) onMobileResize();
+        pageFlip.update();
+
+        // Guard against a stalled/stopped St.PageFlip requestAnimationFrame loop on resume
+        const render = pageFlip.getRender();
+        if (render && !renderWatchdogQueued) {
+            renderWatchdogQueued = true;
+            const prevTimer = render.timer;
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    renderWatchdogQueued = false;
+                    if (document.visibilityState === 'visible' && render.timer === prevTimer) {
+                        render.start();
+                    }
+                });
+            });
+        }
+    }
+
+    window.addEventListener('touchcancel', resetPageFlipInteraction, { passive: true });
+    window.addEventListener('blur', resetPageFlipInteraction);
+    window.addEventListener('pagehide', resetPageFlipInteraction);
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') {
+            resetPageFlipInteraction();
+        } else {
+            resumePageFlip();
+        }
+    });
+    window.addEventListener('pageshow', () => {
+        resumePageFlip();
+    });
+
     // Navigation Buttons Logic
     document.getElementById('prevBtn').addEventListener('click', () => {
         pageFlip.flipPrev();
@@ -205,9 +279,9 @@ document.addEventListener('DOMContentLoaded', function () {
     if (isMobile) {
         let tapStartX = 0;
         let tapStartY = 0;
-        let tapStartTime = 0;
 
         bookEl.addEventListener('touchstart', (e) => {
+            if (!e.touches.length) return;
             tapStartX = e.touches[0].clientX;
             tapStartY = e.touches[0].clientY;
             tapStartTime = Date.now();
@@ -215,11 +289,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
         bookEl.addEventListener('touchend', (e) => {
             // Ignore taps on buttons / audio toggle
-            if (e.target.closest('button, #audioToggle, #fingerIndicator, a')) return;
+            if (!e.changedTouches.length || e.target.closest('button, #audioToggle, #fingerIndicator, a')) return;
 
             const dx = Math.abs(e.changedTouches[0].clientX - tapStartX);
             const dy = Math.abs(e.changedTouches[0].clientY - tapStartY);
             const duration = Date.now() - tapStartTime;
+            tapStartTime = 0;
 
             // Only treat as tap if short duration and minimal movement
             if (duration < 300 && dx < 12 && dy < 12) {

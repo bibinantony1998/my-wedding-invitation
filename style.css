@@ -436,6 +436,13 @@ h3 { font-size: 1.4rem; margin-top: 10px; color: var(--rose); font-weight: 600; 
     box-shadow: 0 4px 12px rgba(0,0,0,0.05);
 }
 
+/* StPageFlip's checkTarget() only checks event.target.tagName for 'a'/'button',
+   not ancestors — keep clicks/taps on child icons and spans targeting the link. */
+#book a *,
+#book button * {
+    pointer-events: none;
+}
+
 .map-link-box:focus-visible,
 .family-address-link:focus-visible {
     outline: 2px solid var(--rose);
